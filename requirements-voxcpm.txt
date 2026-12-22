@@ -1,0 +1,2 @@
+# Installeer eerst PyTorch met CUDA, zie README.md
+voxcpm>=2.0.3

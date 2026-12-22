@@ -1,0 +1,25 @@
+{% extends "basis.html" %}
+{% block titel %}Model testen{% endblock %}
+{% block inhoud %}
+<a href="/beheer/modellen">Terug naar modellen</a>
+<h1>{{ model.naam }} testen</h1>
+
+{% if ontbreekt %}
+<div class="blok">
+  <strong>Er ontbreken bestanden in de map <code>{{ model.map_pad }}</code></strong>
+  <ul>{% for b in ontbreekt %}<li><code>{{ b }}</code></li>{% endfor %}</ul>
+  Zet ze direct in deze map, niet in een submap: <code>{{ map_volledig }}</code>
+</div>
+{% else %}
+<p>De eerste keer duurt langer, omdat het model dan nog geladen wordt.</p>
+<form id="test-formulier" data-id="{{ model.id }}">
+  <label>Tekst
+    <textarea name="tekst" rows="4" maxlength="500" required>Hallo, dit is een test van mijn eigen applicatie.</textarea>
+  </label>
+  <p id="test-fout" class="fout" role="alert"></p>
+  <div class="knoppen"><button>Spraak maken</button></div>
+  <p id="test-status" role="status"></p>
+  <audio id="test-audio" controls hidden></audio>
+</form>
+{% endif %}
+{% endblock %}

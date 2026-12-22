@@ -1,0 +1,75 @@
+{% extends "basis.html" %}
+{% block titel %}{{ "Model bewerken" if model else "Model toevoegen" }}{% endblock %}
+{% block inhoud %}
+<a href="/beheer/modellen">Terug naar modellen</a>
+<h1>{{ model.naam ~ " bewerken" if model else "Model toevoegen" }}</h1>
+
+{% if model %}
+<p class="grijs">Toegevoegd door {{ model.toevoeger.naam }} op {{ model.toegevoegd_op.strftime("%d-%m-%Y") }}</p>
+{% if model.gebruikt_in %}
+<p class="blok"><strong>Gebruikt in: {{ model.gebruikt_in | join(", ") }}</strong><br>
+Wijzigingen gelden meteen voor deze templates. De taak kun je niet meer aanpassen.</p>
+{% endif %}
+{% else %}
+<p>Zet eerst de map met modelbestanden op de server. Registreer het model daarna hier.</p>
+{% endif %}
+
+<form id="model-formulier" data-id="{{ model.id if model }}" novalidate>
+  <h2>Gegevens</h2>
+  <div class="rij">
+    <label class="breed">Naam
+      <input name="naam" maxlength="100" value="{{ model.naam if model }}">
+    </label>
+    <label>Versie
+      <input name="versie" maxlength="30" value="{{ model.versie if model }}">
+    </label>
+  </div>
+  <label>Taak
+    <select name="taaktype_id" {{ "disabled" if model and model.gebruikt_in }}>
+      {% if not model %}<option value="">Kies een taak</option>{% endif %}
+      {% for t in taaktypes %}<option value="{{ t.id }}" {{ "selected" if model and t.id == model.taaktype_id }}>{{ t.naam }}</option>{% endfor %}
+    </select>
+  </label>
+
+  <h2>Technisch</h2>
+  <div class="rij">
+    <label>Map op de server
+      <select name="map_pad">
+        {% if not model %}<option value="">Kies een map</option>{% endif %}
+        {% for m in mappen %}<option>{{ m }}</option>{% endfor %}
+      </select>
+      <small>{% if model and model.status == "Map niet gevonden" %}De huidige map staat niet op de server.{% else %}Je ziet alleen mappen die nog vrij zijn.{% endif %}</small>
+    </label>
+    <label>Loader
+      <select name="loader">
+        {% if not model %}<option value="">Kies een loader</option>{% endif %}
+        {% for l in loaders %}<option {{ "selected" if model and l == model.loader }}>{{ l }}</option>{% endfor %}
+      </select>
+      <small>De Python-code die dit model kan laden.</small>
+    </label>
+  </div>
+  <div class="rij">
+    <label>Benodigd VRAM in GB
+      <input name="vram_gb" type="number" min="1" max="{{ max_vram }}" value="{{ model.vram_gb if model }}">
+    </label>
+    <label>Licentie
+      <input name="licentie" maxlength="100" value="{{ model.licentie if model }}">
+    </label>
+    <label>Bron (optioneel)
+      <input name="bron_url" type="url" placeholder="https://" value="{{ model.bron_url or '' if model }}">
+    </label>
+  </div>
+  <label class="vink">
+    <input name="actief" type="checkbox" {{ "checked" if not model or model.actief }}> Beschikbaar voor templates
+  </label>
+
+  <p id="formulier-fout" class="fout" role="alert"></p>
+  <div class="knoppen">
+    <button>{{ "Wijzigingen opslaan" if model else "Model opslaan" }}</button>
+    <a class="knop rustig" href="/beheer/modellen">Annuleren</a>
+    {% if model %}
+    <button type="button" class="gevaar rechts" data-verwijder="{{ model.id }}" data-naam="{{ model.naam }} {{ model.versie }}" data-gebruikt="{{ model.gebruikt_in | join(', ') }}">Model verwijderen</button>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "basis.html" %}
+{% block titel %}Modellen{% endblock %}
+{% block inhoud %}
+<div class="kop">
+  <h1>Modellenmagazijn</h1>
+  <a class="knop" href="/beheer/modellen/nieuw">Model toevoegen</a>
+</div>
+
+<form class="rij" method="get">
+  <label class="breed">Zoeken
+    <input type="search" name="zoek" value="{{ zoek }}" placeholder="Naam van het model">
+  </label>
+  <label>Taak
+    <select name="taak">
+      <option value="">Alle taken</option>
+      {% for t in taaktypes %}<option value="{{ t.id }}" {{ "selected" if t.id == taak_id }}>{{ t.naam }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">Alle statussen</option>
+      {% for s in statussen %}<option {{ "selected" if s == status }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Filteren</button>
+</form>
+
+{% if modellen %}
+<div class="tabel">
+  <table>
+    <thead>
+      <tr><th>Model</th><th>Taak</th><th>Map</th><th>VRAM</th><th>Gebruikt in</th><th>Status</th><th>Acties</th></tr>
+    </thead>
+    <tbody>
+      {% for m in modellen %}
+      <tr>
+        <th scope="row">{{ m.naam }}<small>versie {{ m.versie }}</small></th>
+        <td>{{ m.taaktype.naam }}</td>
+        <td><code>{{ m.map_pad }}</code></td>
+        <td>{{ m.vram_gb }} GB</td>
+        <td>{{ m.gebruikt_in | join(", ") or "Geen" }}</td>
+        <td class="{{ 'fout' if m.status in ['Map niet gevonden', 'Bestanden ontbreken'] }}">{{ m.status }}</td>
+        <td>
+          <a href="/beheer/modellen/{{ m.id }}">Bewerken</a>
+          {% if m.loader == "voxcpm" %}<a href="/beheer/modellen/{{ m.id }}/testen">Testen</a>{% endif %}
+          <button type="button" class="link" data-verwijder="{{ m.id }}" data-naam="{{ m.naam }} {{ m.versie }}" data-gebruikt="{{ m.gebruikt_in | join(', ') }}">Verwijderen</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif zoek or taak_id or status %}
+<p>Geen modellen gevonden. <a href="/beheer/modellen">Wis de filters</a></p>
+{% else %}
+<p>Het magazijn is nog leeg. Voeg het eerste model toe.</p>
+{% endif %}
+{% endblock %}

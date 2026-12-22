@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titel %}{% endblock %} - AI Framework</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav aria-label="Beheer">
+    <strong>AI Framework</strong>
+    <a href="/beheer/modellen" aria-current="page">Modellen</a>
+  </nav>
+  <main>{% block inhoud %}{% endblock %}</main>
+
+  <dialog id="verwijder-dialoog" aria-labelledby="dialoog-titel">
+    <h2 id="dialoog-titel"></h2>
+    <p id="dialoog-tekst"></p>
+    <p id="dialoog-fout" class="fout" role="alert"></p>
+    <div class="knoppen">
+      <button type="button" id="bevestig" class="gevaar">Verwijderen</button>
+      <button type="button" id="sluit" class="rustig">Annuleren</button>
+    </div>
+  </dialog>
+  <script src="/static/app.js"></script>
+</body>
+</html>
