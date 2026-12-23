@@ -29,6 +29,10 @@ class TestInvoer(BaseModel):
     tekst: tekst(500)
 
 
+class SpraakInvoer(TestInvoer):
+    stem: str
+
+
 class ModelUitvoer(ModelInvoer):
     model_config = ConfigDict(from_attributes=True)
 

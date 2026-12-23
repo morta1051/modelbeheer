@@ -35,9 +35,10 @@ class VoxCPMLoader:
         # optimize=False slaat torch.compile over: eenvoudiger, maar iets langzamer.
         self.model = VoxCPM.from_pretrained(str(map_), load_denoiser=False, optimize=False)
 
-    def spraak(self, tekst: str) -> bytes:
-        """Geeft een wav-bestand terug."""
-        audio = self.model.generate(text=tekst)
+    def spraak(self, tekst: str, stem: Path | None = None) -> bytes:
+        """Geeft een wav-bestand terug. Met een stem (wav) doet het model die stem na."""
+        opties = {"reference_wav_path": str(stem)} if stem else {}
+        audio = self.model.generate(text=tekst, **opties)
         bestand = io.BytesIO()
         with wave.open(bestand, "wb") as wav:
             wav.setnchannels(1)
@@ -67,7 +68,7 @@ _slot = threading.Lock()
 _geladen = {"map": None, "loader": None}
 
 
-def maak_spraak(loader: str, map_: Path, tekst: str) -> bytes:
+def maak_spraak(loader: str, map_: Path, tekst: str, stem: Path | None = None) -> bytes:
     klasse = LOADERS.get(loader)
     if not hasattr(klasse, "spraak"):
         raise LoaderFout(f"De loader {loader} kan nog geen spraak maken.")
@@ -75,13 +76,13 @@ def maak_spraak(loader: str, map_: Path, tekst: str) -> bytes:
     if ontbreekt:
         raise LoaderFout("Deze bestanden ontbreken: " + ", ".join(ontbreekt))
     if not _slot.acquire(blocking=False):
-        raise LoaderFout("Er loopt al een test. Wacht tot die klaar is.")
+        raise LoaderFout("Het model is al bezig. Wacht even en probeer het opnieuw.")
     try:
         if _geladen["map"] != map_:
             _geladen.update(map=None, loader=None)
             _geheugen_vrijmaken()
             _geladen.update(loader=klasse(map_), map=map_)
-        return _geladen["loader"].spraak(tekst)
+        return _geladen["loader"].spraak(tekst, stem)
     except LoaderFout:
         raise
     except Exception as e:

@@ -7,9 +7,10 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <nav aria-label="Beheer">
+  <nav aria-label="Hoofdmenu">
     <strong>AI Framework</strong>
-    <a href="/beheer/modellen" aria-current="page">Modellen</a>
+    <a href="/templates" {% if request.url.path.startswith("/templates") %}aria-current="page"{% endif %}>Templates</a>
+    <a href="/beheer/modellen" {% if request.url.path.startswith("/beheer") %}aria-current="page"{% endif %}>Modellen</a>
   </nav>
   <main>{% block inhoud %}{% endblock %}</main>
 

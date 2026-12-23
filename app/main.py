@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 
-from . import modellen, paginas
+from . import modellen, paginas, templates_gebruiker
 from .database import Basis, Sessie, engine
 from .tabellen import Gebruiker, Taaktype
 
@@ -47,6 +47,7 @@ app = FastAPI(title="Modelbeheer", lifespan=bij_start)
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(modellen.router)
 app.include_router(paginas.router)
+app.include_router(templates_gebruiker.router)
 
 
 @app.get("/", include_in_schema=False)

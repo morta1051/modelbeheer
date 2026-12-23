@@ -12,14 +12,14 @@
 </div>
 {% else %}
 <p>De eerste keer duurt langer, omdat het model dan nog geladen wordt.</p>
-<form id="test-formulier" data-id="{{ model.id }}">
+<form id="spraak-formulier" data-url="/modellen/{{ model.id }}/testen">
   <label>Tekst
     <textarea name="tekst" rows="4" maxlength="500" required>Hallo, dit is een test van mijn eigen applicatie.</textarea>
   </label>
-  <p id="test-fout" class="fout" role="alert"></p>
+  <p id="spraak-fout" class="fout" role="alert"></p>
   <div class="knoppen"><button>Spraak maken</button></div>
-  <p id="test-status" role="status"></p>
-  <audio id="test-audio" controls hidden></audio>
+  <p id="spraak-status" role="status"></p>
+  <audio id="spraak-audio" controls hidden></audio>
 </form>
 {% endif %}
 {% endblock %}

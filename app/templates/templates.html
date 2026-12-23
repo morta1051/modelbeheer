@@ -1,0 +1,14 @@
+{% extends "basis.html" %}
+{% block titel %}Templates{% endblock %}
+{% block inhoud %}
+<h1>Templates</h1>
+{% if templates %}
+<p>Kies wat je wilt maken.</p>
+{% for t in templates %}
+<p><a class="knop" href="/templates/{{ t.id }}">{{ t.naam }}</a></p>
+{% if t.beschrijving %}<p class="grijs">{{ t.beschrijving }}</p>{% endif %}
+{% endfor %}
+{% else %}
+<p>Er is nog geen template voor tekst naar audio. Voer <code>python -m app.stemmen_maken</code> uit.</p>
+{% endif %}
+{% endblock %}

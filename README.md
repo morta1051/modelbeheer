@@ -24,6 +24,20 @@ Gebruik op Linux `.venv/bin/python` in plaats van `.venv\Scripts\python`.
 De derde regel vult de database met voorbeelden en is niet verplicht.
 Opnieuw beginnen? Stop de server en verwijder `modelbeheer.db`.
 
+## Tekst voorlezen met een vaste stem
+
+Werkt VoxCPM2 (zie hieronder)? Maak dan eenmalig de stemmen:
+
+```
+.venv\Scripts\python -m app.stemmen_maken
+```
+
+Start de app, open **Templates** en kies **Tekst voorlezen**.
+
+Elk wav-bestand in `stemmen/` is een stem in de lijst. Een stem toevoegen is een opname van
+ongeveer 10 seconden in die map zetten. Gebruik alleen een stem waarvoor je toestemming hebt.
+Commit de map `stemmen/`, dan klinken de stemmen op elke computer hetzelfde.
+
 ## Tests
 
 ```
@@ -37,7 +51,9 @@ Opnieuw beginnen? Stop de server en verwijder `modelbeheer.db`.
 | `app/tabellen.py` | De vijf tabellen uit de ERD |
 | `app/schemas.py` | Controle van de invoer |
 | `app/modellen.py` | De API-endpoints en de regels |
-| `app/paginas.py` | De schermen |
+| `app/paginas.py` | De schermen voor de beheerder |
+| `app/templates_gebruiker.py` | De schermen voor de gebruiker |
+| `app/stemmen_maken.py` | Maakt de vaste stemmen |
 | `app/config.py` | Instellingen |
 | `app/loaders.py` | De code die een model laadt en gebruikt |
 | `app/database.py` | Verbinding met SQLite |

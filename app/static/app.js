@@ -79,32 +79,40 @@ el("bevestig").addEventListener("click", async () => {
   }
 });
 
-const test = el("test-formulier");
-test?.addEventListener("submit", async (e) => {
+// Spraak maken: het testscherm van een model en de template Tekst voorlezen.
+const spraak = el("spraak-formulier");
+spraak?.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const knop = test.querySelector("button");
-  const audio = el("test-audio");
+  const knop = spraak.querySelector("button");
+  const audio = el("spraak-audio");
+  const download = el("spraak-download"); // staat niet op het testscherm
+  const invoer = { tekst: spraak.elements.tekst.value };
+  if (spraak.elements.stem) invoer.stem = spraak.querySelector("[name=stem]:checked").value;
   knop.disabled = true;
-  el("test-fout").textContent = "";
-  el("test-status").textContent = "Bezig met spraak maken...";
+  el("spraak-fout").textContent = "";
+  el("spraak-status").textContent = "Bezig met spraak maken...";
   try {
-    const antwoord = await fetch(`/modellen/${test.dataset.id}/testen`, {
+    const antwoord = await fetch(spraak.dataset.url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tekst: test.elements.tekst.value }),
+      body: JSON.stringify(invoer),
     });
     if (antwoord.ok) {
       URL.revokeObjectURL(audio.src);
       audio.src = URL.createObjectURL(await antwoord.blob());
       audio.hidden = false;
-      el("test-status").textContent = "Klaar.";
+      if (download) {
+        download.href = audio.src;
+        download.hidden = false;
+      }
+      el("spraak-status").textContent = "Klaar.";
     } else {
-      el("test-fout").textContent = (await leesFout(antwoord)).melding;
-      el("test-status").textContent = "";
+      el("spraak-fout").textContent = (await leesFout(antwoord)).melding;
+      el("spraak-status").textContent = "";
     }
   } catch {
-    el("test-fout").textContent = GEEN_VERBINDING;
-    el("test-status").textContent = "";
+    el("spraak-fout").textContent = GEEN_VERBINDING;
+    el("spraak-status").textContent = "";
   }
   knop.disabled = false;
 });
