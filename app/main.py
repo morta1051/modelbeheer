@@ -7,7 +7,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 
-from . import modellen, paginas, templates_gebruiker
+from . import modellen, paginas, templates_gebruiker, verwerking, videos
 from .database import Basis, Sessie, engine
 from .tabellen import Gebruiker, Taaktype
 
@@ -40,6 +40,7 @@ def database_klaarzetten():
 @asynccontextmanager
 async def bij_start(app: FastAPI):
     database_klaarzetten()
+    verwerking.herstel_na_herstart()
     yield
 
 
@@ -48,6 +49,7 @@ app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), na
 app.include_router(modellen.router)
 app.include_router(paginas.router)
 app.include_router(templates_gebruiker.router)
+app.include_router(videos.router)
 
 
 @app.get("/", include_in_schema=False)

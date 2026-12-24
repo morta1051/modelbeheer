@@ -1,4 +1,4 @@
-"""De vijf tabellen uit de ERD."""
+"""De tabellen uit de ERD."""
 from datetime import datetime
 
 from sqlalchemy import ForeignKey, String, Text, UniqueConstraint
@@ -93,3 +93,40 @@ class Model(Basis):
     @property
     def gebruikt_in(self) -> list[str]:
         return [t.naam for t in self.templates]
+
+
+class Video(Basis):
+    """Een video die een gebruiker met een template maakt."""
+
+    __tablename__ = "video"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey("template.id"))
+    gemaakt_door: Mapped[int] = mapped_column(ForeignKey("gebruiker.id"))
+    stem: Mapped[str] = mapped_column(String(100))
+    tekst: Mapped[str] = mapped_column(Text)
+    afbeelding: Mapped[str] = mapped_column(String(100))
+    breedte: Mapped[int]
+    hoogte: Mapped[int]
+    # splitsen, scenes, samenvoegen, klaar of mislukt
+    status: Mapped[str] = mapped_column(String(20), default="splitsen")
+    fout: Mapped[str | None] = mapped_column(Text)
+    eindbestand: Mapped[str | None] = mapped_column(String(100))
+    aangemaakt_op: Mapped[datetime] = mapped_column(default=datetime.now)
+
+
+class Scene(Basis):
+    __tablename__ = "scene"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    video_id: Mapped[int] = mapped_column(ForeignKey("video.id", ondelete="CASCADE"))
+    volgorde: Mapped[int]
+    tekst: Mapped[str] = mapped_column(Text)
+    afbeelding: Mapped[str] = mapped_column(String(100))
+    audio_bestand: Mapped[str | None] = mapped_column(String(100))
+    video_bestand: Mapped[str | None] = mapped_column(String(100))
+    duur: Mapped[float | None]
+    # wacht, bezig, klaar, goedgekeurd, afgekeurd of mislukt
+    status: Mapped[str] = mapped_column(String(20), default="wacht")
+    fout: Mapped[str | None] = mapped_column(Text)
+    versie: Mapped[int] = mapped_column(default=1)

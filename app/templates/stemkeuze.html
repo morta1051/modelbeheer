@@ -1,0 +1,9 @@
+  <fieldset>
+    <legend>Stem</legend>
+    {% for s in stemmen %}
+    <div class="stem">
+      <label class="vink"><input type="radio" name="stem" value="{{ s }}" {{ "checked" if loop.first }}> {{ s | capitalize }}</label>
+      <audio controls preload="none" src="/stemmen/{{ s | urlencode }}" aria-label="Voorbeeld van {{ s }}"></audio>
+    </div>
+    {% endfor %}
+  </fieldset>

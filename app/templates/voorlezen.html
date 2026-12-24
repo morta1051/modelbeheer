@@ -10,15 +10,7 @@
 <p class="blok">Er zijn nog geen stemmen. Voer <code>python -m app.stemmen_maken</code> uit.</p>
 {% else %}
 <form id="spraak-formulier" data-url="/templates/{{ template.id }}/spraak">
-  <fieldset>
-    <legend>Stem</legend>
-    {% for s in stemmen %}
-    <div class="stem">
-      <label class="vink"><input type="radio" name="stem" value="{{ s }}" {{ "checked" if loop.first }}> {{ s | capitalize }}</label>
-      <audio controls preload="none" src="/stemmen/{{ s | urlencode }}" aria-label="Voorbeeld van {{ s }}"></audio>
-    </div>
-    {% endfor %}
-  </fieldset>
+  {% include "stemkeuze.html" %}
   <label>Tekst
     <textarea name="tekst" rows="5" maxlength="500" required></textarea>
   </label>

@@ -68,21 +68,34 @@ _slot = threading.Lock()
 _geladen = {"map": None, "loader": None}
 
 
-def maak_spraak(loader: str, map_: Path, tekst: str, stem: Path | None = None) -> bytes:
+def maak_spraak(
+    loader: str, map_: Path, tekst: str, stem: Path | None = None, wacht: bool = False
+) -> bytes:
+    return _gebruik(loader, map_, "spraak", wacht, lambda model: model.spraak(tekst, stem))
+
+
+def maak_video(loader: str, map_: Path, **opties) -> None:
+    """Voor een videoloader, zoals straks LTX. Die schrijft een mp4 naar opties["uitvoer"]."""
+    _gebruik(loader, map_, "video", True, lambda model: model.video(**opties))
+
+
+def _gebruik(loader: str, map_: Path, kunst: str, wacht: bool, actie):
+    """Laadt het model als dat nodig is en voert er een taak mee uit."""
     klasse = LOADERS.get(loader)
-    if not hasattr(klasse, "spraak"):
-        raise LoaderFout(f"De loader {loader} kan nog geen spraak maken.")
+    if not hasattr(klasse, kunst):
+        raise LoaderFout(f"De loader {loader} kan nog geen {kunst} maken.")
     ontbreekt = ontbrekende_bestanden(loader, map_)
     if ontbreekt:
         raise LoaderFout("Deze bestanden ontbreken: " + ", ".join(ontbreekt))
-    if not _slot.acquire(blocking=False):
+    # De wachtrij wacht op haar beurt, een knop op het scherm krijgt meteen antwoord.
+    if not _slot.acquire(blocking=wacht):
         raise LoaderFout("Het model is al bezig. Wacht even en probeer het opnieuw.")
     try:
         if _geladen["map"] != map_:
             _geladen.update(map=None, loader=None)
             _geheugen_vrijmaken()
             _geladen.update(loader=klasse(map_), map=map_)
-        return _geladen["loader"].spraak(tekst, stem)
+        return actie(_geladen["loader"])
     except LoaderFout:
         raise
     except Exception as e:

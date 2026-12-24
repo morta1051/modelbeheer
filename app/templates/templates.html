@@ -9,6 +9,12 @@
 {% if t.beschrijving %}<p class="grijs">{{ t.beschrijving }}</p>{% endif %}
 {% endfor %}
 {% else %}
-<p>Er is nog geen template voor tekst naar audio. Voer <code>python -m app.stemmen_maken</code> uit.</p>
+<p>Er is nog geen template klaar. Voer <code>python -m app.stemmen_maken</code> uit.</p>
+{% endif %}
+{% if videos %}
+<h2>Laatste video's</h2>
+<ul>
+  {% for v in videos %}<li><a href="/videos/{{ v.id }}">Video {{ v.id }}</a> <span class="grijs">{{ v.tekst | truncate(60) }}</span></li>{% endfor %}
+</ul>
 {% endif %}
 {% endblock %}

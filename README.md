@@ -38,6 +38,19 @@ Elk wav-bestand in `stemmen/` is een stem in de lijst. Een stem toevoegen is een
 ongeveer 10 seconden in die map zetten. Gebruik alleen een stem waarvoor je toestemming hebt.
 Commit de map `stemmen/`, dan klinken de stemmen op elke computer hetzelfde.
 
+## Instructievideo
+
+1. Installeer de nieuwe pakketten: `.venv\Scripts\python -m pip install -r requirements.txt`
+2. Maak de templates en stemmen: `.venv\Scripts\python -m app.stemmen_maken`
+3. Start de app, open **Templates** en kies **Instructievideo**.
+
+Upload een afbeelding, kies een stem en typ de tekst. De tekst wordt per zin verdeeld over
+scènes van hoogstens 15 seconden. Keur elke scène goed of af. Zijn alle scènes goedgekeurd,
+dan maakt ffmpeg er een mp4 van. De bestanden staan in `uitvoer/`.
+
+**Proefmodus:** de loader voor LTX is nog niet geschreven. Daarom toont elke scène de
+stilstaande afbeelding met de echte stem, zonder mondbewegingen.
+
 ## Tests
 
 ```
@@ -48,12 +61,17 @@ Commit de map `stemmen/`, dan klinken de stemmen op elke computer hetzelfde.
 
 | Bestand | Inhoud |
 |---|---|
-| `app/tabellen.py` | De vijf tabellen uit de ERD |
+| `app/tabellen.py` | De tabellen uit de ERD |
 | `app/schemas.py` | Controle van de invoer |
 | `app/modellen.py` | De API-endpoints en de regels |
 | `app/paginas.py` | De schermen voor de beheerder |
 | `app/templates_gebruiker.py` | De schermen voor de gebruiker |
-| `app/stemmen_maken.py` | Maakt de vaste stemmen |
+| `app/stemmen_maken.py` | Maakt de templates en vaste stemmen |
+| `app/videos.py` | Uploaden, goed- en afkeuren, eindvideo |
+| `app/verwerking.py` | Wachtrij die de scènes maakt en samenvoegt |
+| `app/scenes.py` | Tekst verdelen over scènes |
+| `app/media.py` | Alles met ffmpeg |
+| `app/templates_soort.py` | Is een template voor audio of video? |
 | `app/config.py` | Instellingen |
 | `app/loaders.py` | De code die een model laadt en gebruikt |
 | `app/database.py` | Verbinding met SQLite |

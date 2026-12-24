@@ -56,3 +56,9 @@ input[type=radio] { width: 22px; height: 22px; }
 button:disabled { opacity: .6; cursor: wait; }
 code { overflow-wrap: anywhere; }
 [hidden] { display: none !important; }
+.kaart { max-width: 800px; margin-bottom: 16px; padding: 16px 20px; border: 1px solid #d5d9e0; border-radius: 4px; }
+.kaart h2 { margin: 0 0 8px; }
+.kaart h2 small { margin-left: 8px; }
+video { display: block; width: 100%; max-height: 420px; margin-bottom: 12px; background: #000; }
+.goed { margin: 0; color: #1b6e3a; font-weight: 600; }
+input[type=file] { padding: 8px 12px; }

@@ -1,4 +1,4 @@
-"""Eenmalig klaarzetten van Tekst voorlezen: python -m app.stemmen_maken
+"""Eenmalig klaarzetten van de templates en stemmen: python -m app.stemmen_maken
 
 Maakt de vaste stemmen met het audiomodel van de template. Bestaande stemmen blijven staan,
 zodat een stem altijd hetzelfde klinkt. Wil je een nieuwe, verwijder dan eerst het bestand.
@@ -11,8 +11,8 @@ from .config import MODELLEN_MAP, STEMMEN_MAP
 from .database import Sessie
 from .loaders import LoaderFout, maak_spraak
 from .main import database_klaarzetten
-from .tabellen import Gebruiker, Model, Template, TemplateModel
-from .templates_gebruiker import audiomodel, audiotemplates
+from .tabellen import Gebruiker, Model, Taaktype, Template, TemplateModel
+from .templates_gebruiker import audiomodel, bruikbare_templates
 
 # VoxCPM2 verzint een stem bij de beschrijving tussen haakjes.
 BESCHRIJVINGEN = {
@@ -24,7 +24,7 @@ VOORBEELDZIN = "Hallo, fijn dat je er bent. Ik leg je rustig uit hoe dit werkt."
 
 def zoek_model(db) -> Model:
     """Het model van de eerste audiotemplate. Is er geen template, dan maken we die."""
-    templates = audiotemplates(db)
+    templates = bruikbare_templates(db, "audio")
     if templates:
         model = audiomodel(db, templates[0])
         if model.status != "Beschikbaar":
@@ -47,11 +47,35 @@ def zoek_model(db) -> Model:
     return model
 
 
+def zorg_voor_videotemplate(db, spraakmodel: Model):
+    """Koppelt het audiomodel en een videomodel aan Instructievideo, als er geen videotemplate is."""
+    if bruikbare_templates(db, "video"):
+        return
+    video = db.scalars(
+        select(Model).join(Taaktype).where(Taaktype.code == "image-text-to-video", Model.actief)
+    ).first()
+    if video is None:
+        print("Nog geen videotemplate: registreer eerst een videomodel bij Modellen.")
+        return
+    if db.scalar(select(Template.id).where(Template.naam == "Instructievideo")):
+        print("De template Instructievideo bestaat al, maar is uitgeschakeld of anders ingesteld.")
+        return
+    beheerder = db.scalars(select(Gebruiker).where(Gebruiker.rol == "beheerder")).first()
+    template = Template(naam="Instructievideo", aangemaakt_door=beheerder.id)
+    db.add(template)
+    db.flush()
+    for volgorde, model in enumerate([spraakmodel, video], 1):
+        db.add(TemplateModel(template_id=template.id, model_id=model.id, volgorde=volgorde))
+    db.commit()
+    print("Template Instructievideo aangemaakt.")
+
+
 def maken():
     database_klaarzetten()
     with Sessie() as db:
         model = zoek_model(db)
         loader, map_ = model.loader, MODELLEN_MAP / model.map_pad
+        zorg_voor_videotemplate(db, model)
 
     STEMMEN_MAP.mkdir(parents=True, exist_ok=True)
     for naam, beschrijving in BESCHRIJVINGEN.items():

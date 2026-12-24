@@ -116,3 +116,79 @@ spraak?.addEventListener("submit", async (e) => {
   }
   knop.disabled = false;
 });
+
+// Nieuwe video: stuurt de afbeelding en tekst en opent daarna de video.
+async function stuurFormulier(formulier, url) {
+  const knop = formulier.querySelector("button:not([type=button])");
+  const fout = formulier.querySelector(".fout");
+  knop.disabled = true;
+  fout.textContent = "";
+  try {
+    const antwoord = await fetch(url, { method: "POST", body: new FormData(formulier) });
+    if (antwoord.ok) return antwoord;
+    fout.textContent = (await leesFout(antwoord)).melding;
+  } catch {
+    fout.textContent = GEEN_VERBINDING;
+  }
+  knop.disabled = false;
+}
+
+const nieuweVideo = el("video-formulier");
+nieuweVideo?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const antwoord = await stuurFormulier(nieuweVideo, nieuweVideo.dataset.url);
+  if (antwoord) location.assign(`/videos/${(await antwoord.json()).id}`);
+});
+
+// Videoscherm. Alleen kaarten die veranderen worden vervangen,
+// zodat wat je in een andere scene typt blijft staan.
+const videoscherm = el("video");
+
+async function ververs() {
+  const antwoord = await fetch(location.pathname, { cache: "no-store" });
+  if (!antwoord.ok) return;
+  const nieuw = new DOMParser().parseFromString(await antwoord.text(), "text/html").getElementById("video");
+  const oud = new Map([...videoscherm.children].map((k) => [k.dataset.blok, k]));
+  [...nieuw.children].forEach((kaart, plek) => {
+    let huidig = oud.get(kaart.dataset.blok);
+    oud.delete(kaart.dataset.blok);
+    if (!huidig || huidig.dataset.stand !== kaart.dataset.stand) {
+      huidig?.remove();
+      huidig = kaart;
+    }
+    if (videoscherm.children[plek] !== huidig) videoscherm.insertBefore(huidig, videoscherm.children[plek] ?? null);
+  });
+  oud.forEach((kaart) => kaart.remove());
+  videoscherm.dataset.bezig = nieuw.dataset.bezig;
+}
+
+if (videoscherm) {
+  let bezigMetVerversen = false;
+  setInterval(async () => {
+    if (videoscherm.dataset.bezig !== "ja" || bezigMetVerversen) return;
+    bezigMetVerversen = true;
+    await ververs().catch(() => {});
+    bezigMetVerversen = false;
+  }, 1500);
+
+  videoscherm.addEventListener("click", async (e) => {
+    const knop = e.target.closest("[data-actie]");
+    if (!knop) return;
+    knop.disabled = true;
+    el("video-fout").textContent = "";
+    try {
+      const antwoord = await fetch(knop.dataset.actie, { method: "POST" });
+      if (!antwoord.ok) el("video-fout").textContent = (await leesFout(antwoord)).melding;
+      await ververs();
+    } catch {
+      el("video-fout").textContent = GEEN_VERBINDING;
+    }
+    knop.disabled = false;
+  });
+
+  videoscherm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formulier = e.target;
+    if (await stuurFormulier(formulier, formulier.dataset.opnieuw)) await ververs().catch(() => location.reload());
+  });
+}

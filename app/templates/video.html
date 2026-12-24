@@ -1,0 +1,61 @@
+{% extends "basis.html" %}
+{% block titel %}Video {{ video.id }}{% endblock %}
+{% block inhoud %}
+<a href="/templates">Terug naar templates</a>
+<h1>Video {{ video.id }}</h1>
+{% if proef %}
+<p class="blok"><strong>Proefmodus.</strong> Het videomodel is nog niet aangesloten. Je ziet je afbeelding
+met de echte stem, zonder mondbewegingen.</p>
+{% endif %}
+
+<div id="video" data-bezig="{{ 'ja' if bezig else 'nee' }}">
+  <section class="kaart" data-blok="eind" data-stand="{{ video.status }}-{{ scenes | selectattr('status', 'equalto', 'goedgekeurd') | list | length }}-{{ scenes | length }}">
+    {% if video.status == "klaar" %}
+      <h2>Eindvideo</h2>
+      <video controls src="/videos/{{ video.id }}/eindvideo"></video>
+      <p><a href="/videos/{{ video.id }}/eindvideo" download="video-{{ video.id }}.mp4">Downloaden als mp4</a></p>
+    {% elif video.status == "splitsen" %}
+      <p role="status">De tekst wordt voorgelezen en in scènes verdeeld...</p>
+    {% elif video.status == "samenvoegen" %}
+      <p role="status">De scènes worden samengevoegd...</p>
+    {% elif video.status == "mislukt" %}
+      <p class="fout">{{ video.fout }}</p>
+      {% if scenes %}<button type="button" data-actie="/videos/{{ video.id }}/samenvoegen">Opnieuw samenvoegen</button>{% endif %}
+    {% else %}
+      <p role="status">{{ scenes | selectattr('status', 'equalto', 'goedgekeurd') | list | length }} van {{ scenes | length }} scènes goedgekeurd. Als alle scènes zijn goedgekeurd, wordt de eindvideo gemaakt.</p>
+    {% endif %}
+  </section>
+
+  {% for s in scenes %}
+  <section class="kaart" data-blok="scene-{{ s.id }}" data-stand="{{ s.status }}-{{ s.versie }}-{{ s.volgorde }}">
+    <h2>Scène {{ s.volgorde }} <small>{{ "%.1f" | format(s.duur) if s.duur }}{{ " seconden" if s.duur }}</small></h2>
+    <p>{{ s.tekst }}</p>
+    {% if s.status in ["klaar", "goedgekeurd", "afgekeurd"] %}
+      <video controls preload="metadata" src="/scenes/{{ s.id }}/video?v={{ s.versie }}"></video>
+    {% endif %}
+    {% if s.status == "wacht" %}<p role="status">Wacht op zijn beurt...</p>
+    {% elif s.status == "bezig" %}<p role="status">Wordt gemaakt...</p>
+    {% elif s.status == "goedgekeurd" %}<p class="goed">Goedgekeurd</p>
+    {% elif s.status == "klaar" %}
+      <div class="knoppen">
+        <button type="button" data-actie="/scenes/{{ s.id }}/goedkeuren">Goedkeuren</button>
+        <button type="button" class="gevaar" data-actie="/scenes/{{ s.id }}/afkeuren">Afkeuren</button>
+      </div>
+    {% else %}
+      {% if s.fout %}<p class="fout">{{ s.fout }}</p>{% endif %}
+      <form data-opnieuw="/scenes/{{ s.id }}/opnieuw">
+        <label>Tekst van deze scène
+          <textarea name="tekst" rows="4" maxlength="{{ max_tekst }}" required>{{ s.tekst }}</textarea>
+        </label>
+        <label>Andere afbeelding (optioneel)
+          <input name="afbeelding" type="file" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <p class="fout" role="alert"></p>
+        <div class="knoppen"><button>Opnieuw genereren</button></div>
+      </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+<p id="video-fout" class="fout" role="alert"></p>
+{% endblock %}

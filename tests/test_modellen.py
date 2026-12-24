@@ -16,6 +16,7 @@ TIJDELIJK = Path(tempfile.mkdtemp())
 os.environ["DATABASE_URL"] = f"sqlite:///{TIJDELIJK / 'test.db'}"
 os.environ["MODELLEN_MAP"] = str(TIJDELIJK / "modellen")
 os.environ["STEMMEN_MAP"] = str(TIJDELIJK / "stemmen")
+os.environ["UITVOER_MAP"] = str(TIJDELIJK / "uitvoer")
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import delete  # noqa: E402
@@ -214,8 +215,8 @@ def test_stemmen_maken_maakt_ontbrekende_template(client, nepstemmen):
 def test_alleen_audiotemplates(client, nepstemmen):
     pagina = client.get("/templates").text
     assert "Tekst voorlezen" in pagina
-    assert "Instructievideo" not in pagina and "Afbeelding maken" not in pagina
-    assert client.get(f"/templates/{template_id('Instructievideo')}").status_code == 404
+    assert "Instructievideo" in pagina and "Afbeelding maken" not in pagina
+    assert client.get(f"/templates/{template_id('Afbeelding maken')}").status_code == 404
 
 
 @pytest.mark.parametrize("stem", ["man", "vrouw"])

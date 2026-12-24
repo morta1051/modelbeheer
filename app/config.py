@@ -7,7 +7,10 @@ PROJECT = Path(__file__).resolve().parent.parent
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{PROJECT / 'modelbeheer.db'}")
 MODELLEN_MAP = Path(os.getenv("MODELLEN_MAP", PROJECT / "modellen"))
 STEMMEN_MAP = Path(os.getenv("STEMMEN_MAP", PROJECT / "stemmen"))
+UITVOER_MAP = Path(os.getenv("UITVOER_MAP", PROJECT / "uitvoer"))
 MAX_VRAM_GB = 96
+MAX_VIDEO_TEKST = 2000  # ongeveer twee minuten spraak
+MAX_AFBEELDING_MB = 10
 
 
 def mappen_op_server() -> list[str]:

@@ -1,0 +1,25 @@
+{% extends "basis.html" %}
+{% block titel %}{{ template.naam }}{% endblock %}
+{% block inhoud %}
+<a href="/templates">Terug naar templates</a>
+<h1>{{ template.naam }}</h1>
+
+{% if status != "Beschikbaar" %}
+<p class="blok">Het audiomodel van deze template is niet te gebruiken: {{ status }}.</p>
+{% elif not stemmen %}
+<p class="blok">Er zijn nog geen stemmen. Voer <code>python -m app.stemmen_maken</code> uit.</p>
+{% else %}
+<form id="video-formulier" data-url="/templates/{{ template.id }}/videos">
+  <label>Afbeelding van de persoon of het personage
+    <input name="afbeelding" type="file" accept="image/png,image/jpeg,image/webp" required>
+  </label>
+  {% include "stemkeuze.html" %}
+  <label>Tekst die het personage zegt
+    <textarea name="tekst" rows="8" maxlength="{{ max_tekst }}" required></textarea>
+    <small>De tekst wordt per zin verdeeld over scènes van hoogstens 15 seconden.</small>
+  </label>
+  <p class="fout" role="alert"></p>
+  <div class="knoppen"><button>Video maken</button></div>
+</form>
+{% endif %}
+{% endblock %}
